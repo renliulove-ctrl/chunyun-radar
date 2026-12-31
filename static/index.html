@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>春运回家比价助手 · ChunyunRadar</title>
+<style>
+:root{
+  color-scheme:light; --paper:#f6f7f9; --ink:#192236; --muted:#687387; --line:#e8ebf0;
+  --red:#e44032; --deep:#cc3325; --blue:#3559c9; --warm:#fff2ed; --cool:#edf3ff;
+  --fare:#536fd6; --tax:#9bb7ff; --bag:#f0b453; --ride:#53b7ad;
+  --shadow:0 3px 12px #18254406,0 1px 3px #18254406; --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,fieldset,figure{margin:0}
+h1{font-size:20px;letter-spacing:-.4px;font-weight:720}
+h2{font-size:23px;letter-spacing:-.5px}
+h3{font-size:18px}
+button,input,select,textarea{color:inherit;font:inherit;font-variant-numeric:inherit}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer;transition:color .16s,background .16s,border-color .16s,box-shadow .16s}
+button{background:none;padding:0;border:0;white-space:nowrap}
+button:disabled{opacity:.48;cursor:default}
+a{color:var(--blue);text-decoration:none}
+a:hover,.text:hover{color:var(--red)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #5372d854;outline-offset:3px}
+input,select,textarea{background:white;border:1px solid #dce1ea;width:100%;min-width:0;padding:10px 12px;border-radius:10px;line-height:1.4}
+select{cursor:pointer;text-overflow:ellipsis}
+input:focus,select:focus,textarea:focus{border-color:#657bd4;outline:3px solid #4363d214}
+input::placeholder,textarea::placeholder{color:#8a94a4}
+textarea{resize:vertical;display:block}
+svg{display:block}
+.ico{width:18px;height:18px;flex:none;vertical-align:middle;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.flex,.btn,.round,.label,.tag,.text{display:inline-flex;align-items:center;gap:7px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.wrap{flex-wrap:wrap}
+.muted,.text,.hint{color:var(--muted)}
+.hint{font-size:13px;line-height:1.65}
+.red{color:var(--deep)}
+.btn{justify-content:center;padding:0 17px;height:40px;background:white;border:1px solid #dfe3ea;border-radius:10px;font-weight:560;color:#354056;box-shadow:0 1px 2px #17234304}
+.btn:hover:not(:disabled),.round:hover:not(:disabled){border-color:#b9c3d1;background:#f9fafc}
+.btn.primary{color:#fff;background:var(--red);border-color:var(--red);box-shadow:0 3px 6px #d73a2417}
+.btn.primary:hover:not(:disabled){background:var(--deep);border-color:var(--deep)}
+.btn.sm{height:34px;padding:0 12px;font-size:13px}
+.round{border-radius:50%;width:34px;height:34px;justify-content:center;flex:none}
+.tag{border:0;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:550;white-space:nowrap;line-height:1.45}
+.demo{background:#fff2d8;color:#935908;gap:5px}
+.demo .ico{width:14px;height:14px}
+button.demo:hover{background:#ffe9bc}
+.shell{width:min(1200px,92%);margin-inline:auto}
+.panel{box-shadow:var(--shadow);background:white;border:1px solid #1725410a;border-radius:var(--radius)}
+header{background:white;border-bottom:1px solid var(--line)}
+header .shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px}
+.brand{gap:11px;white-space:nowrap}
+.logo{width:38px;height:38px;color:var(--red)}
+nav{display:flex;gap:36px;height:100%}
+nav button{position:relative;font-size:15px;font-weight:550;color:#5c677b;gap:8px}
+nav button.active,nav button:hover{color:var(--red)}
+nav button.active{font-weight:650}
+nav button.active:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--red);border-radius:3px 3px 0 0}
+.system{justify-self:end;gap:18px;font-size:13px;color:var(--muted)}
+.status:before{content:"";width:7px;height:7px;background:#23ab7e;box-shadow:0 0 0 4px #21a87911;border-radius:50%;margin-right:3px}
+.system button{border-left:1px solid var(--line);padding-left:18px}
+main{padding:26px 0 28px}
+.search{padding:0 30px;position:relative;z-index:2}
+#routeForm{display:grid;grid-template-columns:1fr 42px 1fr 1.44fr minmax(166px,.86fr);gap:clamp(16px,2.7vw,42px);align-items:center;padding:22px 0 20px}
+.routeField{position:relative;min-width:0}
+.routeField>label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;cursor:pointer;line-height:18px}
+.routeField>label .ico{width:16px;height:16px}
+.routeField input,.dateView{height:38px;font-size:26px;font-weight:650;letter-spacing:-.4px;line-height:38px;padding:0;border:0;border-radius:4px;background:none;outline:none;cursor:pointer}
+.routeField:focus-within>label{color:var(--red)}
+.cityInput{position:relative;margin-top:4px}
+.cityInput input{padding-right:22px;cursor:text;text-overflow:ellipsis}
+.cityInput>.ico,.dateView>.ico{width:18px;color:#8190a3}
+.cityInput>.ico{position:absolute;right:0;top:10px;pointer-events:none}
+.routeField.date{padding-left:clamp(18px,3vw,44px);border-left:1px solid var(--line)}
+.dateView{display:flex;gap:10px;align-items:center;white-space:nowrap;font-size:23px;margin-top:4px}
+#weekday{font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
+#travelDate{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#travelDate::-webkit-calendar-picker-indicator{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;padding:0}
+#swap{border:1px solid #e2e6ed;box-shadow:0 2px 4px #16274008;color:var(--red);width:42px;height:42px}
+#swap:hover{background:var(--warm);border-color:#fcd5c9}
+#swap .ico,#query .ico{width:21px;height:21px;stroke-width:2}
+#query{height:54px;font-size:17px;font-weight:620;gap:10px;border-radius:13px}
+#cities{position:absolute;top:94px;left:18px;width:min(430px,calc(100% - 36px));border:1px solid var(--line);padding:18px;box-shadow:0 12px 32px #1725431c;z-index:3}
+#cityOptions{display:grid;grid-template-columns:repeat(5,1fr);margin:10px -5px 0;gap:4px}
+#cities button{padding:7px 0;border-radius:7px}
+#cities button:hover,#cities button:focus-visible{background:var(--warm);color:var(--red)}
+#popular{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:13px;margin-top:8px}
+.presets{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:32px;border-top:1px solid var(--line);padding:17px 0}
+.editing #workspace,.editing .links,.editing #alertHit{opacity:.45}
+.linkGroup{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.linkGroup+.linkGroup{border-left:1px solid var(--line);padding-left:32px}
+.linkGroup strong{color:var(--deep);font-size:13px;flex:none}
+.linkGroup+.linkGroup strong{color:var(--blue)}
+.linkGroup a{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#38445a;font-size:14px}
+.linkGroup a .ico{color:#92a0b2;width:14px;height:14px}
+.linkGroup a:hover,.linkGroup a:hover .ico{color:var(--red)}
+.head{margin:28px 0 16px;flex-wrap:wrap}
+.heading{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.actions{gap:10px}
+#alertHit,#problem{border-radius:12px;padding:12px 16px;margin-top:16px;background:#e6f6ef;color:#146b4e}
+#problem{color:var(--deep);background:var(--warm)}
+#problem button{text-decoration:underline;margin-left:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.stat{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--radius);padding:22px 24px 21px;box-shadow:var(--shadow);background:#fff2ed;--tone:#db3929}
+.stat.fast{background:#edf3ff;--tone:#315bd2}
+.stat.value{background:#fff7e8;--tone:#ab6614}
+.art{width:62%;max-width:262px;position:absolute;right:0;bottom:0;z-index:-1;pointer-events:none}
+.value .art{width:46%;max-width:194px}
+.stat h3{display:flex;align-items:center;gap:7px;color:var(--tone);font-size:15px;line-height:23px}
+.stat h3 .ico{stroke-width:2;width:19px;height:19px}
+.big,.total,.time,.cash{font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em;font-weight:700}
+.big{font-size:clamp(36px,3.5vw,48px);line-height:1.23;margin:7px 0;color:var(--tone)}
+.big .yen,.cash .yen,.total .yen{font-size:.68em;margin-right:3px;font-weight:600}
+.unit{margin:0 .23em;font-size:.45em;letter-spacing:0;font-weight:600}
+.stat p{font-size:14px;color:#40495b;font-weight:500;max-width:62%;overflow-wrap:anywhere}
+.stat.value p{max-width:71%;font-size:14px}
+.stat.value p span,.duration .sub span{display:inline-block;white-space:nowrap}
+.stat.value p span:first-child:after{content:"，"}
+.stat.fast .recolor{filter:hue-rotate(215deg) saturate(.8)}
+.stat.cheap .recolor{filter:hue-rotate(145deg) saturate(.8)}
+.stat:has(.extended) .art{opacity:.32}
+.stat .long{font-size:clamp(24px,2.5vw,34px);line-height:1.75}
+.details{margin-top:20px;overflow:hidden}
+.columns{display:grid;grid-template-columns:minmax(228px,1.08fr) minmax(286px,1.6fr) minmax(168px,.7fr) minmax(126px,.53fr) 18px;align-items:center;gap:clamp(14px,2.1vw,32px);padding-inline:26px}
+.colhead{min-height:58px;color:var(--muted);font-size:13px}
+.colhead h3{font-size:16px;color:var(--ink);display:flex;gap:9px;align-items:center}
+#count{font-size:12px;background:#f1f3f7;padding:1px 8px;border-radius:6px;color:#5b687d;font-weight:550}
+.legend{gap:16px;display:flex;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i,.costList i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c)}
+.base{--c:var(--fare)}.tax{--c:var(--tax)}.bag{--c:var(--bag)}.ride{--c:var(--ride)}
+.sort{display:flex;align-items:center;gap:5px}
+.sort:last-child,.amount{justify-self:end;text-align:right}
+.sort .ico{width:15px;height:15px;stroke-width:1.6}
+.sort:hover,.sort.active .ico{color:var(--blue)}
+.desc .ico{transform:rotate(180deg)}
+.journey{border-top:1px solid #edf0f4}
+.quote{width:100%;text-align:left;white-space:normal;padding-block:19px}
+.quote:hover,.quote[aria-expanded=true]{background:#fafbfd}
+.quote>.ico{color:#8d99aa;transition:transform .2s}
+.quote[aria-expanded=true]>.ico{transform:rotate(180deg)}
+.modeIcon{display:flex;align-items:center;justify-content:center;flex:none;background:var(--warm);color:var(--red);width:46px;height:46px;border-radius:14px}
+.modeIcon .ico{width:25px;height:25px}
+.plane,.bestTime{background:var(--cool);color:var(--blue)}
+.change{background:#e9f8f5;color:#208c82}
+.bestPrice{background:var(--warm);color:var(--deep)}
+.identity,.ticket,.costs,.source{min-width:0}
+.identity{gap:14px}
+.ticket{display:block}
+.flight{display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.4}
+.flight b{font-size:16px;overflow-wrap:anywhere}
+.flight .tag{font-size:11px;padding:2px 6px}
+.source,.sub{display:block;font-size:12px;color:#606d82;margin-top:5px;line-height:1.5;font-weight:400;letter-spacing:0}
+.source{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amount .sub b,.footnote b{font-size:14px;font-weight:580;color:#525f75}
+.duration .sub span+span{margin-left:3px}
+.bar{display:flex;width:100%;height:10px;border-radius:6px;background:#f0f2f7;overflow:hidden}
+.bar i{background:var(--c);flex-shrink:0}
+.costs .sub{margin-top:10px;display:flex;gap:5px 9px;flex-wrap:wrap}
+.time{font-size:22px;font-weight:620;line-height:1.25}
+.time .unit{font-size:13px;font-weight:500}
+.total{font-size:23px;line-height:1.2}
+.total.low{color:var(--red)}
+.extras{background:#fafbfd;padding:2px 28px 22px 86px}
+.extras p,.context,#alertText{overflow-wrap:anywhere}
+.costList{display:flex;gap:12px 28px;flex-wrap:wrap;margin-bottom:14px}
+.costList b{font-size:15px;margin-left:4px}
+.costList i{margin-right:6px}
+.extras .actions{flex:none}
+.empty{padding:44px 18px;text-align:center}
+.empty>.ico{color:var(--red);width:32px;height:32px;margin:0 auto 12px}
+.empty p{margin:8px auto 18px}
+.footnote{font-size:12px;color:var(--muted);margin:16px 0 0}
+footer{font-size:12px;color:#737e90;border-top:1px solid #e2e6eb;padding:18px 0 26px;line-height:1.85}
+footer strong{color:#566379;margin-right:8px}
+
+/* Secondary tabs */
+.split{display:grid;grid-template-columns:1.12fr 1fr;gap:20px}
+.block{padding:24px 26px;min-width:0}
+.block h3{display:flex;gap:9px;align-items:center;margin-bottom:18px}
+.block h3 .ico{color:var(--red);width:21px;height:21px}
+.block .row{flex-wrap:wrap}
+.block>.hint{margin-top:14px}
+.context{font-weight:500;font-size:14px;color:var(--muted);letter-spacing:0}
+.highlight{border-radius:13px;padding:16px 18px;background:var(--warm);color:var(--deep)}
+.highlight b{font-size:20px}
+.cash{font-size:32px;line-height:1.25}
+#calendar .node{padding:16px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
+.node strong{font-size:16px}
+.node .hint{margin-top:3px}
+.node>div:last-child{text-align:right}
+.field{display:flex;gap:7px;flex-direction:column;font-size:13px;color:#505b71;min-width:0}
+.field input,.field select{font-size:15px;color:var(--ink)}
+.stepper,.seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px}
+.stepper button{font-size:19px;width:36px;height:36px;border-radius:8px;line-height:1}
+.stepper b{width:36px;text-align:center}
+.stepper button:hover:not(:disabled){color:var(--red);background:var(--warm)}
+.numbers{margin-block:17px}
+.numbers>div{gap:12px}
+.seg{background:var(--paper);padding:3px;border:none}
+.seg button{padding:5px 16px;border-radius:6px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:white;color:var(--deep);font-weight:600;box-shadow:0 1px 5px #16324e13}
+#childPrice{width:108px;margin-left:8px;padding:7px 10px}
+#budgetTotal{margin-top:18px}
+#budgetTotal .hint{margin-top:5px;color:#994b39}
+.share{margin-top:20px;gap:20px}
+.share h3{margin-bottom:6px}
+.share .hint{margin:0}
+.records{grid-template-columns:1.7fr 1fr}
+#chartBox{min-height:210px;display:grid;align-items:center;text-align:center}
+#chartBox svg{width:100%}
+#alertForm>div{margin:16px 0;gap:10px;display:flex}
+#alertForm .btn{flex:none}
+#alertText{padding:13px 15px;font-size:14px}
+#alertOff{margin-top:12px}
+dialog{width:min(490px,93%);color:var(--ink);padding:26px;border:none;border-radius:20px;box-shadow:0 20px 80px #101d3a30;max-height:92dvh}
+dialog::backdrop{background:#11213959;backdrop-filter:blur(3px)}
+dialog[open]{animation:open .18s ease-out}
+@keyframes open{from{opacity:0;transform:translateY(6px)}}
+body:has(dialog[open]){overflow:hidden}
+dialog h2{font-size:21px}
+dialog .intro{margin:6px 0 18px}
+dialog .foot{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+.close{background:var(--paper);color:var(--muted)}
+#entry{width:min(570px,95%)}
+#entryForm{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+#entryForm .full{grid-column:1/-1}
+#entryForm input,#entryForm select{padding:8px 10px}
+.pasteBox{padding:14px;background:#f3f6fd;border-radius:12px;margin-bottom:16px}
+.pasteBox textarea{margin:9px 0 7px}
+.pasteBox .text{color:var(--blue);font-weight:600}
+.openAll{margin-left:auto;flex:none;background:#fff4f0;color:var(--red);border:1px solid #f5cdc1;font-weight:600}
+.openAll:hover{background:#ffe8e0;border-color:#ebaa97}
+.entryTabs{display:flex;gap:8px;margin-bottom:14px;padding:4px;background:var(--paper);border-radius:12px}
+.entryTabs button{flex:1;padding:8px 12px;border-radius:9px;font-weight:600;color:var(--muted);background:transparent}
+.entryTabs button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px #101d3a14}
+.batchList{display:grid;gap:8px;max-height:220px;overflow:auto;margin:10px 0 14px}
+.batchItem{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px}
+.batchItem strong{font-size:14px;color:var(--ink)}
+.batchItem .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.batchItem .price{font-weight:700;font-variant-numeric:tabular-nums;color:var(--red);text-align:right}
+.batchItem input[type=checkbox]{width:16px;height:16px;accent-color:var(--red)}
+.helpBody p{margin:6px 0 16px;color:#57637a}
+#toast{position:fixed;z-index:10;bottom:30px;left:50%;transform:translateX(-50%);background:#202a40;color:white;width:max-content;max-width:92%;padding:11px 20px;border-radius:12px;box-shadow:0 5px 20px #16324e28;pointer-events:none}
+@media(min-width:991px) and (max-width:1160px){
+  .dateView{font-size:21px;gap:7px}
+  .routeField.date{padding-left:20px}
+  #routeForm{grid-template-columns:1fr 42px 1fr minmax(245px,1.55fr) 150px}
+}
+@media(max-width:1160px){
+  .shell{width:94%}
+  nav{gap:24px}
+  #routeForm{gap:22px}
+  .search{padding-inline:24px}
+  .links{gap:20px}
+  .linkGroup+.linkGroup{padding-left:20px}
+  .linkGroup a{font-size:13px}
+  .stat{padding:20px}
+  .stats{gap:14px}
+  .stat.value p{max-width:75%;font-size:13px}
+  .columns{grid-template-columns:minmax(195px,1fr) minmax(264px,1.4fr) 166px 116px 16px;gap:16px;padding-inline:20px}
+  .identity{gap:10px}
+  .modeIcon{width:40px;height:40px}
+  .legend{gap:11px;font-size:12px}
+  .costs .sub{gap:4px 6px}
+}
+@media(max-width:990px){
+  h1{font-size:18px}
+  .brand{gap:8px}
+  .logo{width:34px;height:34px}
+  .system{gap:12px}
+  .system button{padding-left:12px}
+  .helpLabel{display:none}
+  nav{gap:18px}
+  nav button{font-size:14px}
+  #routeForm{grid-template-columns:1fr 38px 1fr 1.7fr 135px;gap:16px}
+  .dateView{font-size:19px;gap:6px}
+  .routeField input{font-size:22px}
+  #query{font-size:15px;height:50px}
+  #swap{width:38px;height:38px}
+  .links{gap:18px}
+  .linkGroup{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+  .linkGroup strong{grid-column:1/-1}
+  .stat{padding:16px}
+  .stat p{font-size:13px}
+  .art{width:55%}
+  .stat.value p{font-size:12px;max-width:72%}
+  .value .art{width:42%}
+  .big{font-size:32px}
+  .columns{grid-template-columns:minmax(165px,1fr) minmax(220px,1.3fr) 153px 108px 15px;padding-inline:15px;gap:12px}
+  .duration .sub{font-size:11px}
+  .legend{gap:7px}
+  .legend span{gap:4px}
+  .time,.total{font-size:20px}
+  .flight b{font-size:14px}
+  .colhead{font-size:12px}
+  .block{padding:20px}
+  .split{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .extras{padding:2px 20px 20px}
+}
+@media(max-width:810px){
+  header .shell{height:auto;grid-template-columns:auto 1fr;row-gap:5px;padding-top:12px}
+  nav{grid-row:2;grid-column:1/-1;justify-content:space-around;gap:0}
+  nav button{padding:12px 0;font-size:15px}
+  .shell{width:93%}
+  main{padding:16px 0 22px}
+  .search{padding:0 18px}
+  #routeForm{grid-template-columns:1fr 40px 1fr 1.65fr;gap:16px}
+  #query{grid-column:1/-1;height:44px}
+  .head{margin:22px 0 12px;gap:12px}
+  h2{font-size:20px}
+  .actions{gap:8px}
+  .actions .btn{font-size:13px;padding:0 12px;height:36px}
+  .stats{gap:10px}
+  .stat{padding:15px 13px 52px}
+  .stat h3{font-size:14px}
+  .stat p,.stat.value p{max-width:100%}
+  .stat .art{width:63%}
+  .stat.value .art{width:42%;max-width:94px}
+  .big{font-size:30px;margin:5px 0}
+  .details{margin-top:14px}
+  .columns{grid-template-columns:1fr auto auto 16px;gap:16px;padding-inline:18px}
+  .quote{grid-template-columns:1fr auto auto 16px;padding-block:16px}
+  .duration .sub{font-size:12px}
+  .costs{grid-row:2;grid-column:1/-1}
+  .costs .sub{margin-top:6px;gap:4px 14px}
+  .legend{display:none}
+  .bar{height:7px}
+  .sort:last-child{grid-column:3}
+  .colhead{min-height:50px}
+  .split{grid-template-columns:1fr}
+  .share{margin-top:14px;flex-wrap:wrap}
+  .extras .row,.footnote{flex-wrap:wrap}
+}
+@media(max-width:640px){
+  :root{--radius:15px}
+  .system{gap:10px}
+  .helpLabel{display:none}
+  h1{font-size:17px}
+  .logo{width:31px;height:31px}
+  nav button{font-size:14px;gap:6px}
+  nav .ico{width:16px;height:16px}
+  .system{font-size:12px}
+  .routeField input{font-size:22px;height:32px;line-height:32px}
+  #routeForm{padding:16px 0;grid-template-columns:1fr 36px 1fr;gap:12px 18px}
+  #swap{width:36px;height:36px}
+  .routeField.date{grid-column:1/3;grid-row:2;border:none;padding:0}
+  .dateView{height:30px;line-height:30px;font-size:17px;gap:5px}
+  #weekday{font-size:12px}
+  .dateView>.ico{display:none}
+  #query{grid-column:3;grid-row:2;padding:0 10px;height:46px;gap:6px}
+  #query .ico{width:17px;height:17px}
+  #cities{top:75px}
+  #cityOptions{grid-template-columns:repeat(4,1fr);font-size:13px}
+  #popular{grid-template-columns:repeat(2,1fr)}
+  .links{grid-template-columns:1fr;gap:12px;padding:14px 0}
+  .linkGroup{display:flex;flex-wrap:wrap;gap:8px 4px}
+  .linkGroup+.linkGroup{padding:0;border:0}
+  .linkGroup strong,.linkGroup a{font-size:12px;gap:3px}
+  .linkGroup .ico{width:15px;height:15px}
+  .linkGroup a .ico{width:11px;height:11px}
+  .heading{gap:8px}
+  .heading h2{font-size:19px}
+  .heading .tag{font-size:11px;padding:3px 6px}
+  .head .actions .btn{height:35px;padding:0 10px;gap:4px}
+  .actions .ico{width:16px;height:16px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:14px 14px 38px}
+  .stat h3{font-size:13px}
+  .big{font-size:clamp(25px,7.5vw,34px)}
+  .stat.value{padding:12px 14px;grid-column:1/-1;display:grid;grid-template-columns:max-content auto;gap:0 15px;align-items:center}
+  .stat.value .big{margin:0;grid-area:2/1;font-size:24px}
+  .stat.value .art{width:24%}
+  .stat.value p{grid-row:1/3;grid-column:2;max-width:68%}
+  .stat.value p span{display:block}
+  .stat.value p span:first-child:after{content:""}
+  .stat p{font-size:12px;max-width:68%}
+  .stat .art{width:60%}
+  .columns{gap:10px;padding-inline:14px;grid-template-columns:minmax(0,1fr) auto auto}
+  .colhead{gap:12px}
+  .colhead h3{font-size:14px;gap:5px}
+  #count{font-size:11px;padding:1px 5px}
+  .sort{font-size:12px;gap:3px}
+  .quote{grid-template-columns:1fr auto 14px;gap:12px 6px}
+  .identity{gap:9px}
+  .modeIcon{width:37px;height:37px;border-radius:11px}
+  .modeIcon .ico{width:21px;height:21px}
+  .amount{grid-area:1/2;text-align:right}
+  .quote>.ico{grid-area:1/3;width:14px}
+  .duration{grid-row:3;grid-column:1/-1;display:flex;justify-content:space-between;gap:4px;align-items:center;flex-wrap:wrap}
+  .duration .sub{margin:0}
+  .time{font-size:17px}
+  .time:before{content:"门到门 ";font:12px sans-serif;color:var(--muted)}
+  .costs .sub{gap:3px 8px}
+  .costList{gap:8px 16px}
+  .footnote{gap:6px}
+  .block{padding:18px}
+  .node strong,.highlight b{font-size:15px}
+  .numbers>div{gap:8px}
+  .stepper button,.stepper b{width:30px}
+  .block h3{font-size:17px}
+  .seg button{padding:5px 10px}
+  dialog{padding:18px}
+  #entryForm{gap:10px}
+  .hint{font-size:12px}
+  .amount .sub b{font-size:13px}
+}
+@media(max-width:410px){
+  #routeForm{gap:12px}
+  .search{padding:0 14px}
+  .cityInput>.ico{width:14px}
+  .head .actions .btn{padding:0 8px}
+  .head .actions .btn:first-child{font-size:0;gap:0;width:35px}
+  .head .actions .btn:first-child .ico{width:18px;height:18px}
+  .links a .ico{display:none}
+  .big.long{font-size:20px}
+  .stat.value p{max-width:74%}
+  .stat p{max-width:84%}
+  .stat.value .art{width:22%}
+  .flight{gap:4px}
+  .colhead{gap:6px;padding-inline:10px}
+  .sort{font-size:11px}
+  .stepper button,.stepper b{width:26px}
+}
+@media(max-width:360px){
+  .brand{gap:6px}
+  h1{font-size:16px}
+  nav .ico,.dateView #weekday,.helpLabel,.status,#count{display:none}
+  .system button{border:none}
+  #routeForm{gap:10px}
+  .routeField input{font-size:19px}
+  .dateView{font-size:16px}
+  #query{font-size:14px}
+  .linkGroup strong,.linkGroup a{font-size:11px}
+  .head .actions{gap:5px}
+  .heading h2{font-size:17px}
+  .heading{gap:5px}
+  .stat{padding-inline:10px}
+  .stat.value{gap:0 8px;padding-inline:10px}
+  .stat.value .art{width:18%}
+  .stat h3{gap:4px;font-size:12px}
+  .stat .big{font-size:23px}
+  .stat .big.long{font-size:17px}
+  .stat p{max-width:100%}
+  .sort .ico{width:12px}
+  .colhead h3{font-size:13px;white-space:nowrap}
+  .node .hint{font-size:11px}
+  .node strong{font-size:13px}
+  #calendar .node{gap:8px}
+}
+@media(max-height:850px){
+  #entry{padding-block:18px}
+  #entryForm{row-gap:8px}
+  #entryForm .field{gap:4px}
+  #entryForm input,#entryForm select{padding-block:6px}
+  #entry .intro{margin:4px 0 12px}
+  .pasteBox{padding:10px 12px;margin-bottom:10px}
+  .pasteBox textarea{padding-block:7px;margin:5px 0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="icon-tools" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3m-14 5q10 4 20 0M12 12v4"/></symbol>
+  <symbol id="icon-trend" viewBox="0 0 24 24"><path d="M3 3v17h18M6.5 14l4-4 3 3L21 5.5M16 5.5h5v5"/></symbol>
+  <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9a2.6 2.6 0 1 1 4 2.2C12 12.3 12 12.5 12 14m0 3h.01"/></symbol>
+  <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="icon-date" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M7 14h2m3 0h2m-7 3h2"/></symbol>
+  <symbol id="icon-swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2c3 2 6 3 9 3.5v5C21 17 16 20 12 22c-4-2-9-5-9-11.5v-5Q8 4.8 12 2ZM8 12l2.5 2.5L16 9"/></symbol>
+  <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+  <symbol id="icon-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M20 11V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2M3 8c0-2 1-3 3-3.5L15 2l1 4"/><path d="M21 11h-5a2.5 2.5 0 0 0 0 5h5z"/></symbol>
+  <symbol id="icon-speed" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.6 12M2 7h6m-7 4h4m7 1 5-4"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="icon-cost" viewBox="0 0 24 24"><path d="M21 10a9 9 0 1 0-2 8M9 7l3 4 3-4m-6 5h6m-6 3h6m-3-4v6m5-6 4 1 1-4"/></symbol>
+  <symbol id="icon-train" viewBox="0 0 24 24"><rect x="4.5" y="2" width="15" height="16.5" rx="4"/><path d="M5 11h14M9 5.5h6M8 15h.1m7.9 0h.1M8 19l-3 3m11-3 3 3M8 21h8"/></symbol>
+  <symbol id="icon-plane" viewBox="0 0 24 24"><path d="M10 13 2 9l2-2 9 2 5-5c2-2 4.5-1.7 3.5 1S16 12 16 12l1 8-2 2-4-7-4 3v3l-1.5.5L4 18l-3-1.5 1-1.5h4Z"/></symbol>
+  <symbol id="icon-change" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h13l-3-3m3 3-3 3M16 18H3l3-3m-3 3 3 3"/></symbol>
+  <symbol id="icon-sort" viewBox="0 0 24 24"><path d="M4 6h9m-9 5h6m-6 5h4m9-12v16m-4-4 4 4 4-4"/></symbol>
+  <symbol id="trainArt" viewBox="0 0 260 166" aria-hidden="true">
+            <defs>
+              <linearGradient id="trainHull" x1=".25" y1=".25" x2=".38" y2=".92">
+                <stop stop-color="#fff"/><stop offset=".45" stop-color="#fffcfc"/><stop offset="1" stop-color="#f4b1a0"/>
+              </linearGradient>
+              <linearGradient id="glass" x1="0" y1="0" x2=".35" y2="1">
+                <stop stop-color="#58374a"/><stop offset="1" stop-color="#a55059"/>
+              </linearGradient>
+              <linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#ffad84"/><stop offset="1" stop-color="#ffdbbf"/></linearGradient>
+            </defs>
+            <circle cx="175" cy="65" r="36" fill="url(#sunset)"/>
+            <path fill="#fff9f3" d="M91 66q4-5 17-5 3-5 11-4 9-16 25-3 8-2 14 6h10l6 4zm107-31q4-5 13-4 5-9 17-6 10-16 24-1l8-2v12Z"/>
+            <path fill="#fcd2c1" d="m45 126 25-14 15 2 46-28 17 4 13-13 14 4 40-31 16 3 29-21v128Z"/>
+            <path fill="#fcc1ac" d="m113 119 21-15 14 1 13-8 8-1 44-24 10 1 37-24v93z"/>
+            <g fill="#e99382" opacity=".52">
+              <path d="M104 122V95h9v27m2-8V81l2-3 2 9 2-28 2 28 2-9 2 3v37m4-2V93h5v-6h6v29m4-20V75h4v-8h2V54h1v13h3v8h4v20m3 0V84h11v11M92 126v-24h8v20"/>
+            </g>
+            <path d="M17 160 260 109v57H0Z" fill="#f8b5a3"/>
+            <path d="m31 166 229-48v11L78 166M106 166l154-30v2Z" fill="#e68e7e"/>
+            <path d="m72 150 188-35v8Z" fill="#af6464"/>
+            <path d="M63 146Q62 133 105 113l51-29q16-8 35-13l69-22v64L92 146Z" fill="url(#trainHull)" stroke="#efae9e" stroke-width="1"/>
+            <path d="M65 144q16 1 64-8l131-32v13L90 148q-25 4-25-4" fill="#cb5a55"/>
+            <path d="M65 140q23 2 63-11l132-36v10l-112 28q-85 19-83 9" fill="#e74837"/>
+            <path d="M63 139q8-12 42-26l55-30q-26 19-28 24l-36 12-24 14Z" fill="white"/>
+            <path d="M101 116q22-15 50-28l20-8q4-1 3 3l-9 16q-2 3-10 6l-41 13Z" fill="url(#glass)"/>
+            <path d="m110 113 40-21 17-7-19 10-21 15-12 4Z" fill="#f49f92" opacity=".76"/>
+            <path d="m182 87 78-24v18l-75 22q-6 1-6-5v-5q0-5 3-6" fill="#873a45"/>
+            <g fill="#dd8b7d"><path d="m196 82 4-1v18l-4 1Zm23-7 5-1v18l-5 1Zm27-8 5-2v19l-5 1Z"/></g>
+            <path fill="#fff" d="m197 81 2-.6v15l-2 .6zm23-6 3-1v16l-3 1zm27-9 3-1v16l-3 1z"/>
+            <path d="M104 129q5-5 22-9l7-1q-8 9-27 11Z" fill="#cf665d"/>
+            <path d="m108 128 18-6-7 4Z" fill="white"/>
+            <path d="M72 142 0 156m20 2 75-15m78-29 87-25" stroke="white" stroke-width="1.8"/>
+            <path fill="#ea917f" d="m211 95 17-5v1l-17 5zm4 1 13-4v1z"/>
+            <path d="M0 166v-2l94-15-61 17Z" fill="#fff2ed"/>
+          </symbol>
+  <symbol id="planeArt" viewBox="0 0 260 166" aria-hidden="true">
+            <defs>
+              <linearGradient id="fuselage" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#fff"/><stop offset=".45" stop-color="#f8fbff"/><stop offset=".66" stop-color="#cbdefe"/><stop offset=".78" stop-color="#8eaff6"/><stop offset="1" stop-color="#567eda"/>
+              </linearGradient>
+              <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#aac8ff"/><stop offset="1" stop-color="#e3eeff"/></linearGradient>
+              <linearGradient id="wing" x2=".25" y2="1"><stop stop-color="#f8fcff"/><stop offset="1" stop-color="#84a9f3"/></linearGradient>
+            </defs>
+            <circle cx="198" cy="108" r="84" fill="url(#sky)" opacity=".65"/>
+            <path d="M80 166q2-26 32-21 6-34 48-25 7-26 41-21 9-17 23-14 6-33 36-35v116Z" fill="#fff" opacity=".9"/>
+            <path d="M60 166q15-14 42-10 6-17 26-13 20-22 36-13 7-15 19-13 19-16 32-11 4-16 20-13 11-14 25-11v84Z" fill="#d5e5ff"/>
+            <path d="M74 166q25-14 50-13 11-14 30-11 12-14 32-8 5-22 29-18 10-20 30-11l15-8v69Z" fill="#c0d8fe"/>
+            <path d="M160 166q5-18 29-18 7-20 27-18 10-17 27-13 4-11 17-11v60Z" fill="#deebff"/>
+            <path d="M54 153 250 30M23 161l154-84M168 79l69-46" stroke="#fff" stroke-width="2" opacity=".85"/>
+            <g transform="translate(168 80) rotate(-29) scale(.94)">
+              <path d="m-12-6-48-58 6-1 76 53Z" fill="#91b3f3"/>
+              <path d="m-52-57 60 45 18 5-78-56-7-4-6-4 4 9Z" fill="#f5faff"/>
+              <path d="m-58-60-6-4-3-9 10 9Z" fill="#507dde"/>
+              <path d="M-32-39h17q9 7-1 12h-10z" fill="#6995ec"/>
+              <path d="m-68-3-18-31 12 1 27 31z" fill="#3764d1"/>
+              <path d="m-83-30 10-1 22 25-24-16Z" fill="#618ced"/>
+              <path d="M-83-3q8-3 30-4l102-5q20 0 26 5 23 9 2 16-14 6-43 6l-78-4Q-66 7-83 1Z" fill="url(#fuselage)" stroke="#91b7f4" stroke-width=".7"/>
+              <path d="M-70 2q47 9 105 9 37 0 50-6-5 9-35 10l-92-3Z" fill="#5880db"/>
+              <path d="m63-7 11 1 5 3-12 1Z" fill="#325aa5"/>
+              <path d="M-44 0H55" stroke="#496bac" stroke-width="3" stroke-linecap="round" stroke-dasharray=".5 5"/>
+              <path d="m-56 3-31 14-6-2 21-16Z" fill="url(#wing)"/>
+              <path d="m-20 7-51 50h10L21 7Z" fill="#7096dd"/>
+              <path d="M-10 4h35l-62 36-29 14 3-5Z" fill="url(#wing)"/>
+              <path d="m-65 51-4 7-12 3 9-7 13-6Z" fill="#3767d5"/>
+              <path d="m-3 21 9-8 11 2-5 10Z" fill="#7399e2"/>
+              <path d="M-7 26q-6-9 3-11l19-1q9 6 0 16H0Z" fill="#4876d6"/>
+              <path d="m-6 18 22-2-2 4-21 1Z" fill="#88adfd"/>
+              <ellipse cx="15" cy="22" rx="5.8" ry="8.1" fill="#dceaff"/>
+              <ellipse cx="15" cy="22" rx="4.6" ry="6.5" fill="#264b9d"/>
+              <ellipse cx="14" cy="22" rx="2" ry="3.3" fill="#6d99e6"/>
+            </g>
+          </symbol>
+</defs>
+</svg>
+<header>
+  <div class="shell">
+    <div class="brand flex">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="currentColor"/>
+        <path d="M5 28C12 13 21 9 33 8l-2 5c-8 0-14 3-18 9l15-4-2 4-18 7Q4 30 5 28Z" fill="white"/>
+        <path d="m8 32 20-7-2 3-13 4Z" fill="white"/><path d="m16 20 5-5 8-1-1 2Z" fill="#fff"/>
+      </svg>
+      <h1>春运回家比价助手</h1>
+    </div>
+    <nav aria-label="工作台导航">
+      <button class="flex active" data-page="compare" aria-current="page"><span data-icon="grid"></span>比价工作台</button>
+      <button class="flex" data-page="tools"><span data-icon="tools"></span>出行小工具</button>
+      <button class="flex" data-page="records"><span data-icon="trend"></span>价格记录</button>
+    </nav>
+    <div class="system flex">
+      <span class="status flex" title="报价和提醒仅保存在本机">本地运行</span>
+      <button id="helpOpen" class="text" aria-label="使用帮助"><span data-icon="help"></span><span class="helpLabel">使用帮助</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="panel search" aria-label="回家路线与查价入口">
+    <form id="routeForm">
+      <div class="routeField">
+        <label for="origin"><span data-icon="pin"></span>出发地</label>
+        <div class="cityInput"><input id="origin" value="北京" maxlength="24" required autocomplete="off" aria-controls="cities"><span data-icon="down"></span></div>
+      </div>
+      <button class="round" type="button" id="swap" aria-label="互换出发地和目的地" title="互换出发地和目的地"><span data-icon="swap"></span></button>
+      <div class="routeField">
+        <label for="destination"><span data-icon="pin"></span>目的地</label>
+        <div class="cityInput"><input id="destination" value="成都" maxlength="24" required autocomplete="off" aria-controls="cities"><span data-icon="down"></span></div>
+      </div>
+      <div class="routeField date">
+        <label for="travelDate"><span data-icon="date"></span>出行日期</label>
+        <div class="dateView" aria-hidden="true"><span id="dateText">选择日期</span><span id="weekday"></span><span data-icon="down"></span></div>
+        <input type="date" id="travelDate" min="1900-01-01" max="9998-12-31" required>
+      </div>
+      <button class="btn primary" id="query" title="查询本地报价，更新公开查价入口"><span data-icon="search"></span>查询比价</button>
+    </form>
+    <div id="cities" class="panel" hidden>
+      <div class="hint">选择城市，也可以直接输入站名或城市</div>
+      <div id="cityOptions"></div>
+      <div class="presets"><div class="hint">热门路线</div><div id="popular"></div></div>
+    </div>
+    <div id="officialLinks" class="links">
+      <div id="official" class="linkGroup"><strong class="flex"><span data-icon="shield"></span>官方直营</strong></div>
+      <div id="platform" class="linkGroup"><strong class="flex"><span data-icon="globe"></span>正规平台公开价</strong></div>
+      <button type="button" class="btn sm openAll" id="openAllPortals" title="一键打开 12306、携程、去哪儿、飞猪查价页"><span data-icon="external"></span>一键打开 4 大查价页</button>
+    </div>
+  </section>
+  <div id="problem" role="alert" hidden>本地服务暂时无法连接，请检查服务后重试。<button id="retry">重新连接</button></div>
+  <div id="alertHit" class="row wrap" role="status" hidden><span id="alertNote"></span><button class="text" data-go="records">查看提醒</button></div>
+  <div id="workspace" hidden>
+    <section id="compare" aria-label="方案对比">
+      <div class="head row">
+        <div class="heading">
+          <h2>出行方案对比</h2>
+          <button id="sampleBadge" class="tag demo" hidden data-go="records" title="查看或关闭示例数据">示例数据</button>
+        </div>
+        <div class="actions flex">
+          <button class="btn copy" aria-label="复制比价清单" title="复制比价清单"><span data-icon="copy"></span>复制清单</button>
+          <button class="btn batchAdd" title="一次粘贴多条航班或车次，自动拆解批量比价"><span data-icon="plus"></span>批量粘贴</button>
+          <button class="btn primary add" title="粘贴解析或手动录入报价"><span data-icon="plus"></span>录入报价</button>
+        </div>
+      </div>
+      <div id="kpiGrid" class="stats" aria-live="polite">
+        <article class="stat cheap">
+          <h3><span data-icon="wallet"></span>估算最省方案</h3>
+          <div class="big" id="cheapNumber"></div><p id="cheapName"></p>
+          <!-- 本地绘制的列车、客机与时钟。图案随推荐的出行方式切换。 -->
+          <svg class="art" viewBox="0 0 260 166" aria-hidden="true"><use href="#trainArt"/></svg>
+        </article>
+        <article class="stat fast">
+          <h3><span data-icon="speed"></span>估算最快方案</h3>
+          <div class="big" id="fastNumber"></div><p id="fastName"></p>
+          <svg class="art" viewBox="0 0 260 166" aria-hidden="true"><use href="#planeArt"/></svg>
+        </article>
+        <article class="stat value">
+          <h3><span data-icon="cost"></span>每省 1 小时成本</h3>
+          <div class="big" id="ratioNumber"></div><p id="ratioHint"></p>
+          <svg class="art" viewBox="0 0 190 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="gold" x1="0" y1="0" x2=".85" y2=".8"><stop stop-color="#ffe9a8"/><stop offset=".52" stop-color="#fac56a"/><stop offset="1" stop-color="#e99832"/></linearGradient>
+              <linearGradient id="edge"><stop stop-color="#db8e2b"/><stop offset=".3" stop-color="#fbb648"/><stop offset=".6" stop-color="#ffdf86"/><stop offset="1" stop-color="#e19225"/></linearGradient>
+              <g id="coin">
+                <path d="M-29 0v7a29 8 0 0 0 58 0V0" fill="url(#edge)" stroke="#e6a43a" stroke-width=".8"/>
+                <ellipse rx="29" ry="8" fill="#ffdd81" stroke="#ffecb3" stroke-width="1.5"/>
+                <ellipse rx="23" ry="5" fill="url(#gold)"/>
+              </g>
+              <path id="tick" d="M0-38v4m0 68v4" stroke="#ebb05b" stroke-width="2.6" stroke-linecap="round"/>
+              <path id="star" d="M0-7Q1-1 6 0 1 1 0 7-1 1-6 0-1-1 0-7" fill="#f8bf57"/>
+            </defs>
+            <circle cx="121" cy="110" r="78" fill="#fff0cd"/>
+            <ellipse cx="114" cy="147" rx="83" ry="9" fill="#fae4b5"/>
+            <use href="#star" x="51" y="54"/><use href="#star" x="173" y="29"/>
+            <g transform="translate(111 89) rotate(13)">
+              <circle cx="7" cy="2" r="54" fill="url(#edge)"/>
+              <circle r="54" fill="url(#gold)" stroke="#ffdc8a"/>
+              <circle r="46" fill="#fffaf0" stroke="#f5ba5c" stroke-width="3"/>
+              <circle r="43" fill="none" stroke="#ffefca" stroke-width="3"/>
+              <use href="#tick"/><use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(60)"/><use href="#tick" transform="rotate(90)"/><use href="#tick" transform="rotate(120)"/><use href="#tick" transform="rotate(150)"/>
+              <path d="M0-24V0l18 7" stroke="#b56a20" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle r="5" fill="#f4a52c"/>
+            </g>
+            <use href="#coin" x="64" y="135"/><use href="#coin" x="64" y="126"/><use href="#coin" x="64" y="117"/>
+            <g transform="translate(138 120) rotate(-13)">
+              <circle cx="4" r="30" fill="#dc8e20"/>
+              <circle r="30" fill="url(#gold)" stroke="#ffde83" stroke-width="1.6"/>
+              <circle r="24" fill="url(#gold)" stroke="#ffe194" stroke-width="2.5"/>
+              <path d="m-11-12 11 13 11-13M-10 1h20M-10 8h20M0 1v14" stroke="#fff3c9" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </g>
+            <use href="#star" x="177" y="92"/>
+          </svg>
+        </article>
+      </div>
+      <section class="panel details" id="details" aria-label="各方案费用和耗时">
+        <div class="columns colhead">
+          <h3>方案明细<span id="count"></span></h3>
+          <div class="legend">
+            <span><i class="base"></i>票面价</span><span><i class="tax"></i>税费</span><span><i class="bag"></i>行李</span><span><i class="ride"></i>估算接驳</span>
+          </div>
+          <button class="sort" data-sort="door_to_door_min">估算门到门耗时<span data-icon="sort"></span></button>
+          <button class="sort" data-sort="total_price">估算到手总价<span data-icon="sort"></span></button>
+        </div>
+        <div id="quoteBody"></div>
+      </section>
+      <div class="footnote row" id="noteBar"><span id="formula">到手总价含估算市区接驳费用，门到门耗时含候车或候机缓冲。点击方案查看明细。</span><span id="spread"></span></div>
+      <div class="panel empty" id="noQuotes" hidden>
+        <span data-icon="wallet"></span>
+        <h3>这趟行程还没有本地报价</h3>
+        <p class="hint">两步出总账：① 点「一键打开 4 大查价页」去官网/平台看价 → ② 全选复制多条航班/车次文字，点「整段批量粘贴」1 秒算总账。</p>
+        <div class="flex actions">
+          <button class="btn openAllTrigger"><span data-icon="external"></span>一键打开查价页</button>
+          <button class="btn primary batchAdd"><span data-icon="plus"></span>整段批量粘贴</button>
+          <button class="btn previewBtn">查看示例数据</button>
+        </div>
+      </div>
+    </section>
+    <section id="tools" hidden>
+      <div class="head row"><div class="heading"><h2>出行小工具</h2><span class="context"></span><span class="tag demo sampleMark" hidden>示例数据</span></div></div>
+      <div class="split">
+        <section class="panel block">
+          <h3><span data-icon="date"></span>12306 开售日历</h3>
+          <div id="calendar"></div>
+          <p class="hint">预售期按 15 天计算，含乘车当天。各站起售时刻可能不同，请在 <a href="https://www.12306.cn/index/view/infos/sale_time.html" target="_blank" rel="noopener noreferrer">12306 核对起售时间 ↗</a></p>
+        </section>
+        <section class="panel block">
+          <h3><span data-icon="wallet"></span>家庭出行预算</h3>
+          <div id="budgetBlank" class="empty" hidden>
+            <p class="hint">录入报价后，就能选择方案计算家庭预算。</p>
+            <div class="actions flex"><button class="btn previewBtn">查看示例数据</button><button class="btn primary add">录入报价</button></div>
+          </div>
+          <div id="budget">
+            <label class="field">出行方案<select id="budgetQuote"></select></label>
+            <div class="row numbers">
+              <div class="flex">成人<span class="stepper"><button aria-label="减少成人" data-step="-1" data-who="adults">−</button><b id="adults">1</b><button aria-label="增加成人" data-step="1" data-who="adults">+</button></span></div>
+              <div class="flex">儿童<span class="stepper"><button aria-label="减少儿童" data-step="-1" data-who="kids">−</button><b id="kids">0</b><button aria-label="增加儿童" data-step="1" data-who="kids">+</button></span></div>
+            </div>
+            <div class="row">
+              <div class="seg" aria-label="行程类型" role="group"><button aria-pressed="true" data-legs="1">单程</button><button aria-pressed="false" data-legs="2">往返</button></div>
+              <label id="childField" class="hint" hidden>儿童单程总价（元）<input id="childPrice" type="number" min="0" max="9999999" step="0.01" required></label>
+            </div>
+            <div class="highlight" id="budgetTotal" aria-live="polite">
+              <div class="row"><strong>全家估算总花费</strong><div class="cash" id="familyPrice"></div></div>
+              <p class="hint" id="math"></p>
+            </div>
+            <p class="hint" style="margin-top:14px">儿童暂按半价票面加全额附加费估算，可手动填入实际单程总价。接驳按人计，往返按去程同价估算，具体以购票页面为准。</p>
+          </div>
+        </section>
+      </div>
+      <section class="panel block row share">
+        <div><h3><span data-icon="copy"></span>和家人商量</h3><p class="hint">复制路线、日期、各方案总价和耗时，以及最省与最快的比较结论。</p></div>
+        <button class="btn copy"><span data-icon="copy"></span>复制比价清单</button>
+      </section>
+    </section>
+    <section id="records" hidden>
+      <div class="head row">
+        <div class="heading"><h2>价格记录</h2><span class="context"></span><span class="tag demo sampleMark" hidden>示例数据</span></div>
+        <button class="btn primary add"><span data-icon="plus"></span>录入报价</button>
+      </div>
+      <div class="split records">
+        <section class="panel block">
+          <div class="row wrap"><h3><span data-icon="trend"></span>本地价格走势</h3><select id="trendMode" style="width:auto;margin-bottom:16px;padding:6px 12px" aria-label="按出行方式查看走势"><option value="">全部方式</option><option>高铁</option><option>直飞</option><option>中转</option></select></div>
+          <figure id="chartBox"></figure>
+          <p class="hint">按记录先后展示本次行程的估算到手总价，包含不同班次。仅使用本地记录，不会自动获取票价。</p>
+        </section>
+        <section class="panel block">
+          <h3><span data-icon="cost"></span>心理目标价提醒</h3>
+          <form id="alertForm">
+            <label for="targetPrice" class="hint">每人单程到手总价（元）</label>
+            <div><input id="targetPrice" type="number" min="0.01" max="9999999" step="0.01" placeholder="例如 900" required>
+            <button class="btn primary">保存提醒</button></div>
+          </form>
+          <div id="alertText" class="highlight" role="status"></div>
+          <button id="alertOff" class="text">取消提醒</button>
+          <p class="hint">仅当这条路线和日期下的手动报价达到目标时，在页面内提示。示例数据不会触发提醒。</p>
+        </section>
+      </div>
+      <section class="panel block row share">
+        <div><h3><span data-icon="grid"></span>示例数据管理</h3><p class="hint" id="demoNote"></p></div>
+        <div class="flex actions wrap">
+          <button class="btn previewBtn" id="exampleSwitch">查看示例数据</button>
+          <button class="btn red" id="clearSaved" hidden>清除已存示例</button>
+        </div>
+      </section>
+    </section>
+  </div>
+</main>
+
+<footer class="shell">
+  <strong>免责声明</strong>本工具仅在本机整理用户录入的公开票价和示例数据，不提供抢票、代抢、加速、锁票、自动下单或支付服务，不绕过任何平台验证与风控。
+  估算接驳与缓冲仅供参考，数据可能有延迟。票价、余票、退改及行李规则以铁路 12306、航空公司及各平台官方页面为准。与上述机构无合作或授权关系，不收集个人身份与支付信息。
+</footer>
+<dialog id="entry" aria-labelledby="entryTitle">
+  <div class="row"><h2 id="entryTitle">录入报价</h2><button class="close round" aria-label="关闭"><span data-icon="x"></span></button></div>
+  <p class="intro hint context"></p>
+  <div class="entryTabs" role="tablist">
+    <button type="button" id="tabBatch" class="active" role="tab" aria-selected="true">整段批量粘贴（推荐）</button>
+    <button type="button" id="tabSingle" role="tab" aria-selected="false">单条精录</button>
+  </div>
+  <div id="batchPanel">
+    <div class="pasteBox">
+      <div class="row">
+        <strong>整段粘贴多条航班 / 车次</strong>
+        <div class="flex" style="gap:12px">
+          <button type="button" class="text" id="fillBatchSample">填入示例</button>
+          <button type="button" class="text" id="parseBatchBtn">一键识别全部</button>
+        </div>
+      </div>
+      <textarea id="batchText" rows="5" maxlength="8000" aria-label="批量粘贴报价" placeholder="直接从 12306、携程、去哪儿复制多行粘进来，例如：&#10;G89 高铁 二等座 778元 7小时38分 12306&#10;CA1405 直飞 1280元 税费120 行李0 3小时10分 国航&#10;MU5101 经停中转 920元 税费120 6小时20分 携程"></textarea>
+      <div class="hint" id="batchNote" role="status">粘贴后自动识别多条方案，自动过滤表头和无关文字。</div>
+    </div>
+    <div id="batchList" class="batchList"></div>
+    <div class="row wrap">
+      <span id="batchCount" class="hint">请先粘贴多条报价文本</span>
+      <button type="button" class="btn primary" id="submitBatch" disabled>一键加入比价</button>
+    </div>
+  </div>
+  <div id="singlePanel" hidden>
+  <div class="pasteBox">
+    <div class="row"><strong>极速粘贴解析</strong><button class="text" id="parseQuick">解析并回填</button></div>
+    <textarea id="quickText" rows="2" maxlength="2000" aria-label="粘贴报价" placeholder="例：CA1405 直飞 1280元 税费120 行李0 3小时10分 国航"></textarea>
+    <div class="hint" id="parseNote" role="status">粘贴一条报价即可自动回填，也可直接在下方手动录入。</div>
+  </div>
+  <form id="entryForm">
+    <label class="field">出行方式<select name="mode" id="fMode"><option>直飞</option><option>高铁</option><option>中转</option></select></label>
+    <label class="field">航班 / 车次<input name="carrier" id="fCarrier" placeholder="如 CA1405 或 G89" required maxlength="42"></label>
+    <label class="field">报价来源<input name="source_name" id="fSource" placeholder="如 12306、航司官网、携程" maxlength="50"></label>
+    <label class="field">舱位 / 席别<input name="seat_class" id="fSeat" placeholder="经济舱或二等座" maxlength="50"></label>
+    <label class="field">票面价（元）<input type="number" name="base_price" id="fBase" min="0.01" max="999999" step="0.01" required placeholder="不含税费与接驳"></label>
+    <label class="field">税费（元）<input type="number" name="tax_fee" id="fTax" min="0" max="99999" step="0.01" value="0" required></label>
+    <label class="field">托运行李费（元）<input type="number" name="baggage_fee" id="fBag" min="0" max="99999" step="0.01" value="0" required></label>
+    <label class="field">估算市区接驳（元）<input type="number" name="transfer_fee" id="fTrans" min="0" max="99999" step="0.01" value="60" required></label>
+    <label class="field">在途耗时（分钟）<input type="number" name="duration_min" min="1" max="99999" id="fDur" required placeholder="例如 190"></label>
+    <label class="field">候机 / 候车缓冲（分钟）<input type="number" name="airport_buffer_min" id="fBuf" min="0" max="9999" value="120" required></label>
+    <label class="field full">退改或行李备注（选填）<input name="refund_rule" id="fRule" maxlength="250" placeholder="例如含 20 kg 免费托运"></label>
+    <div class="full row wrap"><span id="entryPreview" class="hint" aria-live="polite"></span><button class="btn primary" id="addQuote">加入比价</button></div>
+  </form>
+  </div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="row"><h2 id="helpTitle">使用帮助</h2><button class="close round" aria-label="关闭"><span data-icon="x"></span></button></div>
+  <div class="helpBody" style="margin-top:20px">
+    <strong>1　选好路线，打开查价网站</strong>
+    <p>查询比价会读取本机记录。点击官方直营或正规平台入口可联网查价，部分网站需要重新选择城市和日期。</p>
+    <strong>2　把看到的报价加入比较</strong>
+    <p>点击「录入报价」，粘贴一条含班次、票面价和时长的文本。缺少的费用与时长可能按常用值估算，请核对后再保存。示例预览不写入账本。</p>
+    <strong>3　比较总价与耗时</strong>
+    <p>估算到手总价 = 票面价 + 税费 + 行李费 + 市区接驳费。估算门到门总耗时 = 在途耗时 + 缓冲，请将进出站、市区通勤和中转等候计入缓冲。</p>
+    <p>每省 1 小时成本按最快和最省方案的差价除以节省的小时数计算。展开方案可查看备注、计算家庭预算或删除本地记录。</p>
+    <strong>4　管理本机数据</strong>
+    <p>报价与目标价保存在本机 SQLite。切换到「价格记录」可查看走势、设置提醒，或管理示例数据。</p>
+  </div>
+</dialog>
+<dialog id="confirmDelete" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">删除记录</h2><p class="intro" id="confirmText"></p>
+  <form class="foot" method="dialog"><button class="btn" value="cancel">取消</button><button class="btn primary" value="yes">确认删除</button></form>
+</dialog>
+<dialog id="copyFallback" aria-labelledby="copyTitle">
+  <div class="row"><h2 id="copyTitle">手动复制比价清单</h2><button class="close round" aria-label="关闭"><span data-icon="x"></span></button></div>
+  <p class="intro hint">浏览器未允许直接写入剪贴板，请复制下方已选中的文本。</p>
+  <textarea id="copyText" rows="12" readonly aria-label="比价清单"></textarea>
+</dialog>
+<div id="toast" role="status" hidden></div>
+ 
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const icon = name => '<svg class="ico" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
+all('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[c]));
+const number = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+const money = n => '¥' + number.format(n);
+const amount = n => '<span class="yen">¥</span>' + number.format(n);
+const minutes = m => {
+  const h = Math.floor(m/60), r = m%60;
+  return (h ? h+'小时' : '') + (r || !h ? r+(h ? '分' : '分钟') : '');
+};
+const duration = m => minutes(m).replace(/小时|分钟|分/g, s => '<span class="unit">'+s+'</span>');
+const label = q => q.mode+' · '+q.carrier;
+const byPrice = (a,b) => a.total_price-b.total_price || a.door_to_door_min-b.door_to_door_min;
+const byTime = (a,b) => a.door_to_door_min-b.door_to_door_min || a.total_price-b.total_price;
+const routeText = q => q.origin + ' → ' + q.destination + ' · ' + q.travel_date;
+const routeOf = q => ({origin:q.origin,destination:q.destination,travel_date:q.travel_date});
+let route, data, meta, preview=false, requestVersion=0, toastTimer;
+let sortBy='total_price', order=1, page='compare';
+
+function toast(text){
+  $('toast').textContent=text;
+  $('toast').hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('toast').hidden=true,3000);
+}
+async function api(path, payload){
+  const r=await fetch('/api/'+path, payload ? {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+  } : {cache:'no-store'});
+  if(!r.ok) throw Error('HTTP '+r.status);
+  const result=await r.json();
+  if(!result.ok) throw Error(result.error);
+  return result;
+}
+function showPage(next){
+  page=next;
+  for(const btn of all('nav button')){
+    const active=btn.dataset.page===page;
+    btn.classList.toggle('active',active);
+    if(active) btn.setAttribute('aria-current','page');
+    else btn.removeAttribute('aria-current');
+    $(btn.dataset.page).hidden=!active;
+  }
+  if(page==='tools' && data) renderCalendar();
+  if(page==='records' && data) renderChart();
+  window.scrollTo({top:0});
+}
+all('[data-page],[data-go]').forEach(btn=>btn.onclick=()=>showPage(btn.dataset.page || btn.dataset.go));
+$('helpOpen').onclick=()=>$('help').showModal();
+all('dialog .close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+
+/* Dates are whole calendar days. Avoid parsing a local midnight as UTC. */
+const dayMs=86400000;
+const dayOf=iso=>Date.parse(iso+'T00:00:00Z')/dayMs;
+const dayText=(day,year=true)=>{
+  const d=new Date(day*dayMs);
+  return (year?d.getUTCFullYear()+'年':'')+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日';
+};
+const week=day=>'周'+'日一二三四五六'[new Date(day*dayMs).getUTCDay()];
+function showDate(){
+  const d=dayOf($('travelDate').value);
+  $('dateText').textContent=isFinite(d)?dayText(d):'选择日期';
+  $('weekday').textContent=isFinite(d)?week(d):'';
+}
+function selection(){
+  return {origin:$('origin').value.trim(),destination:$('destination').value.trim(),travel_date:$('travelDate').value};
+}
+function validRoute(){
+  const {origin,destination}=selection();
+  $('origin').setCustomValidity(origin?'':'请填写出发地');
+  $('destination').setCustomValidity(!destination?'请填写目的地':origin===destination?'请选择不同的出发地和目的地':'');
+  const valid=$('routeForm').checkValidity();
+  const editing=!valid || !sameRoute(route,selection());
+  document.body.classList.toggle('editing',editing);
+  $('workspace').inert=$('officialLinks').inert=editing;
+  return valid;
+}
+function sameRoute(a,b){
+  return a && b && a.origin===b.origin && a.destination===b.destination && a.travel_date===b.travel_date;
+}
+function rememberPreview(enabled){
+  try { localStorage.setItem('previewOnEmpty',enabled?'yes':'no'); } catch {}
+}
+async function refreshRoute(mode='local'){
+  if(!validRoute()) return false;
+  const request=++requestVersion;
+  const selected=selection();
+  const query=new URLSearchParams({origin:selected.origin,destination:selected.destination,date:selected.travel_date});
+  $('cities').hidden=true;
+  $('officialLinks').inert=$('workspace').inert=true;
+  try{
+    const local=await api('route?'+query);
+    const sample=mode==='example' || (mode==='initial' && !local.quotes.length && !local.target_price);
+    const view=sample ? await api('preview?'+query) : local;
+    if(request!==requestVersion || !sameRoute(selected,selection())) return false;
+    const changed=!sameRoute(local,route) || preview!==sample;
+    route=local;
+    data=view;
+    preview=sample;
+    document.body.classList.remove('editing');
+    $('problem').hidden=true;
+    $('workspace').hidden=false;
+    if(changed){
+      $('trendMode').value='';
+      $('budgetQuote').value='';
+      sortBy='total_price';
+      order=1;
+    }
+    render();
+    return true;
+  } catch(error){
+    if(request===requestVersion){
+      $('problem').hidden=false;
+      $('workspace').hidden=$('alertHit').hidden=true;
+    }
+    console.error(error);
+    return false;
+  } finally {
+    if(request===requestVersion){
+      $('officialLinks').inert=$('workspace').inert=!$('problem').hidden || !sameRoute(route,selection());
+    }
+  }
+}
+function renderLinks(){
+  const names=['铁路 12306','中国国航','南方航空','携程','去哪儿','飞猪'];
+  all('.linkGroup a').forEach(a=>a.remove());
+  route.official_links.forEach((link,i)=>{
+    const a=document.createElement('a');
+    a.href=link.url;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.title=link.hint;
+    a.setAttribute('aria-label',link.name+'（在新窗口打开）');
+    a.textContent=names[i] || link.name;
+    a.insertAdjacentHTML('beforeend',icon('external'));
+    $(link.category.startsWith('官方直营')?'official':'platform').append(a);
+  });
+}
+function render(){
+  renderLinks();
+  const empty=!data.quotes.length;
+  const demo=data.quotes.some(q=>q.is_sample);
+  const sampleText=data.quotes.some(q=>!q.is_sample)?'含示例数据':'示例数据';
+  for(const mark of all('#sampleBadge,.sampleMark')){
+    mark.hidden=!demo;
+    mark.textContent=sampleText;
+  }
+  all('.context').forEach(el=>el.textContent=routeText(route));
+  all('.copy').forEach(el=>el.disabled=empty);
+  $('kpiGrid').hidden=$('details').hidden=$('noteBar').hidden=empty;
+  $('noQuotes').hidden=!empty;
+  $('quoteBody').replaceChildren();
+  if(!empty){
+    renderSummary();
+    renderRows();
+  }
+  renderCalendar();
+  budgetOptions();
+  renderRecords();
+}
+$('routeForm').onsubmit=async e=>{
+  e.preventDefault();
+  $('cities').hidden=true;
+  if(!validRoute()) return $('routeForm').reportValidity();
+  if(await refreshRoute()){
+    showPage('compare');
+    toast(route.quotes.length?'已更新 '+route.quotes.length+' 条本地报价':'暂无本地报价，可从上方入口查价后录入');
+  }
+};
+function setRoute(origin,destination){
+  $('origin').value=origin;
+  $('destination').value=destination;
+  $('cities').hidden=true;
+  if(validRoute()) refreshRoute();
+}
+$('swap').onclick=()=>setRoute($('destination').value,$('origin').value);
+$('travelDate').oninput=()=>{showDate();validRoute();};
+$('travelDate').onchange=()=>{showDate(); if(validRoute()) refreshRoute();};
+const presets=[['北京','成都'],['上海','哈尔滨'],['深圳','武汉'],['广州','重庆'],['杭州','西安'],['北京','长沙']];
+let editingCity;
+function showCities(input,filter=''){
+  if(!meta) return;
+  editingCity=input;
+  const cities=meta.cities.filter(city=>city.includes(filter.trim()));
+  $('cityOptions').replaceChildren(...cities.map(city=>{
+    const btn=document.createElement('button');
+    btn.textContent=city;
+    btn.onclick=()=>{
+      editingCity.value=city;
+      $('cities').hidden=true;
+      if(validRoute()) refreshRoute();
+      else $('routeForm').reportValidity();
+    };
+    return btn;
+  }));
+  $('cities').hidden=!cities.length;
+  const left=input.closest('.routeField').offsetLeft-12;
+  $('cities').style.left=Math.max(12,Math.min(left,$('routeForm').parentNode.clientWidth-$('cities').offsetWidth-12))+'px';
+}
+for(const id of ['origin','destination']){
+  const el=$(id);
+  el.onfocus=()=>{el.select();showCities(el);};
+  el.onclick=()=>{if($('cities').hidden) showCities(el);};
+  el.oninput=()=>{validRoute();showCities(el,el.value);};
+  el.onchange=()=>{if(validRoute() && !sameRoute(route,selection())) refreshRoute();};
+  el.onkeydown=e=>{
+    if(e.key==='ArrowDown' && !$('cities').hidden){
+      e.preventDefault();
+      $('cityOptions').firstElementChild?.focus();
+    }
+  };
+}
+for(const pair of presets){
+  const btn=document.createElement('button');
+  btn.textContent=pair.join(' → ');
+  btn.onclick=()=>setRoute(...pair);
+  $('popular').append(btn);
+}
+$('cities').onmousedown=e=>e.preventDefault();
+function hideCities(e){
+  if(!e.target.closest('#cities,.cityInput')) $('cities').hidden=true;
+}
+document.addEventListener('pointerdown',hideCities);
+document.addEventListener('focusin',hideCities);
+document.addEventListener('keydown',e=>{if(e.key==='Escape') $('cities').hidden=true;});
+async function init(){
+  try{
+    meta=await api('meta');
+    $('travelDate').value=meta.default_date;
+    showDate();
+    let mode='initial';
+    try{ if(localStorage.getItem('previewOnEmpty')==='no') mode='local'; }catch{}
+    await refreshRoute(mode);
+  }catch{ $('problem').hidden=false; }
+}
+$('retry').onclick=()=>meta?refreshRoute():init();
+
+/* Comparison and detail rows */
+function renderSummary(){
+  const s=data.summary, first=s.cheapest, fast=s.fastest;
+  $('cheapNumber').innerHTML=amount(first.total_price);
+  $('fastNumber').innerHTML=duration(fast.door_to_door_min);
+  $('cheapName').textContent=label(first);
+  $('fastName').textContent=label(fast);
+  const comparable=s.cost_per_hour!=null;
+  $('ratioNumber').innerHTML=comparable?amount(s.cost_per_hour):s.count>1?'同一方案':'—';
+  $('ratioHint').innerHTML=comparable?'<span>多花 '+money(s.extra_price)+'</span><span>省 '+minutes(s.saved_minutes)+'</span>':s.count>1?'最省方案同时最快':'再录入一条即可换算';
+  ['cheapNumber','fastNumber','ratioNumber'].forEach(id=>{
+    $(id).classList.toggle('long',$(id).textContent.length>8 || (id==='ratioNumber' && !comparable));
+    $(id).classList.toggle('extended',$(id).textContent.length>10);
+  });
+  // Reuse the illustrations when the lowest fare is a flight or the train is fastest.
+  for(const [slot,q] of [['cheap',first],['fast',fast]]){
+    const card=document.querySelector('.'+slot);
+    const isRail=q.mode==='高铁' || (q.mode==='中转' && slot==='cheap');
+    const art=isRail?'trainArt':'planeArt';
+    card.querySelector('.art').classList.toggle('recolor',isRail!==(slot==='cheap'));
+    card.querySelector('p').classList.toggle('extended',label(q).length>11);
+    card.querySelector('.art use').setAttribute('href','#'+art);
+  }
+  $('spread').innerHTML=s.count>1?'最大价差 <b>'+money(s.max_saving)+'</b>':'';
+  $('count').textContent=s.count+' 条';
+}
+const parts=[['base','票面', 'base_price'],['tax','税费','tax_fee'],['bag','行李','baggage_fee'],['ride','接驳','transfer_fee']];
+function renderRows(){
+  const s=data.summary, max=Math.max(1,...data.quotes.map(q=>q.total_price));
+  const compare=sortBy==='total_price'?byPrice:byTime;
+  all('[data-sort]').forEach(btn=>{
+    const active=sortBy===btn.dataset.sort;
+    btn.classList.toggle('active',active);
+    btn.classList.toggle('desc',active && order===-1);
+    btn.title=(active?'当前'+(order===1?'升序':'降序')+'，点击切换':'点击升序排列');
+    btn.setAttribute('aria-label',btn.textContent+'，'+btn.title);
+  });
+  $('quoteBody').innerHTML=[...data.quotes].sort((a,b)=>order*compare(a,b)).map(q=>{
+    const type=q.mode==='高铁'?'train':q.mode==='直飞'?'plane':'change';
+    const min=q.id===s.cheapest.id, fast=q.id===s.fastest.id;
+    const delta=q.total_price-s.cheapest.total_price;
+    const src=[q.source_name.replace(/\(示例\)$/,''),q.seat_class].filter(Boolean).join(' · ');
+    const cost=parts.filter(([,,key])=>q[key]>0);
+    const bar=cost.map(([cls,,key])=>'<i class="'+cls+'" style="width:'+100*q[key]/max+'%"></i>').join('');
+    const breakdown=cost.map(([,name,key])=>'<span>'+name+' '+money(q[key])+'</span>').join('');
+    const full=parts.map(([cls,name,key])=>'<span><i class="'+cls+'"></i>'+(cls==='ride'?'估算市区':'')+name+'<b>'+money(q[key])+'</b></span>').join('');
+    const badges=(s.count>1 && min?'<span class="tag bestPrice">最省</span>':'')+
+      (s.count>1 && fast?'<span class="tag bestTime">最快</span>':'')+
+      (q.is_sample && !preview?'<span class="tag demo">示例</span>':'');
+    return `<article class="journey">
+      <button class="quote columns" aria-expanded="false" aria-controls="extra${q.id}">
+        <span class="identity flex">
+          <span class="modeIcon ${type}">${icon(type)}</span>
+          <span class="ticket">
+            <span class="flight"><b>${esc(q.mode)}&ensp;${esc(q.carrier)}</b>${badges}</span>
+            <span class="source" title="${esc(src)}">${esc(src)}</span>
+          </span>
+        </span>
+        <span class="costs"><span class="bar" aria-hidden="true">${bar}</span><span class="sub">${breakdown}</span></span>
+        <span class="duration">
+          <span class="time">${duration(q.door_to_door_min)}</span>
+          <span class="sub"><span>在途 ${minutes(q.duration_min)}</span><span> + 缓冲 ${q.airport_buffer_min}分</span></span>
+        </span>
+        <span class="amount"><span class="total ${min?'low':''}">${amount(q.total_price)}</span>
+        <span class="sub">${delta>0?'多花 <b>'+money(delta)+'</b>':s.count>1?'最低总价':'单人单程'}</span></span>
+        ${icon('down')}
+      </button>
+      <div class="extras" id="extra${q.id}" hidden>
+        <div class="costList">${full}<span>估算缓冲<b>${q.airport_buffer_min} 分钟</b></span></div>
+        <div class="row">
+          <div><p>${esc(src)} · ${esc(q.refund_rule)}</p><p class="hint">${q.is_sample?'示例数据 · ':''}记录于 ${esc(q.recorded_at)}</p></div>
+          <div class="flex actions">
+            ${preview?'':'<button class="btn sm red" data-delete="'+q.id+'">删除</button>'}
+            <button class="btn sm" data-budget="${q.id}">计算家庭预算</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+all('[data-sort]').forEach(btn=>btn.onclick=()=>{
+  order=sortBy===btn.dataset.sort?-order:1;
+  sortBy=btn.dataset.sort;
+  renderRows();
+});
+$('quoteBody').onclick=e=>{
+  const btn=e.target.closest('button');
+  if(!btn) return;
+  if(btn.classList.contains('quote')){
+    const show=btn.getAttribute('aria-expanded')!=='true';
+    btn.setAttribute('aria-expanded',String(show));
+    $(btn.getAttribute('aria-controls')).hidden=!show;
+  }else if(btn.dataset.budget){
+    $('budgetQuote').value=btn.dataset.budget;
+    calculate(true);
+    showPage('tools');
+  }else if(btn.dataset.delete){
+    const q=data.quotes.find(item=>item.id===Number(btn.dataset.delete));
+    confirmRemoval('删除 '+label(q)+' 的本地报价？删除后无法恢复。','quotes/delete',{id:q.id});
+  }
+};
+
+/* Calendar, family budget and plain-text sharing */
+function renderCalendar(){
+  const now=new Date();
+  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/dayMs;
+  const travel=dayOf(route.travel_date);
+  const sale=travel-14;
+  const countdown=day=>day>today?'还有 '+(day-today)+' 天':day===today?'今天开售':day+14<today?'乘车日已过':'已到预售期';
+  const windowStart=travel-30, windowEnd=travel-14;
+  const observation=today<windowStart?(windowStart-today)+' 天后开始':today<=windowEnd?'建议开始比价':'建议窗口已过';
+  const returns=[7,10].map(n=>{
+    const back=travel+n;
+    return `<div class="node">
+      <div><strong>${dayText(back,false)}返程</strong><div class="hint">出发后 ${n} 天 · ${week(back)}</div></div>
+      <div><strong>${dayText(back-14,false)}开售</strong><div class="hint">${countdown(back-14)}</div></div>
+    </div>`;
+  }).join('');
+  $('calendar').innerHTML=`
+    <div class="highlight row"><div><div>去程火车票预计开售</div><b>${dayText(sale)} · ${week(sale)}</b></div><b>${countdown(sale)}</b></div>
+    <div class="node"><div><strong>机票比价观察窗口</strong><div class="hint">建议提前 14 至 30 天比价</div></div>
+      <div><strong>${dayText(windowStart,false)} – ${dayText(windowEnd,false)}</strong><div class="hint">${observation}</div></div>
+    </div>${returns}`;
+}
+setInterval(()=>{if(page==='tools' && route) renderCalendar();},60000);
+const family={adults:1,kids:0,legs:1};
+function budgetOptions(){
+  const select=$('budgetQuote'), prev=select.value;
+  $('budget').hidden=!data.quotes.length;
+  $('budgetBlank').hidden=!!data.quotes.length;
+  select.replaceChildren(...[...data.quotes].sort(byPrice).map(q=>
+    new Option(label(q)+'　'+money(q.total_price)+(q.is_sample?'（示例）':''),q.id)));
+  if(data.quotes.some(q=>String(q.id)===prev)) select.value=prev;
+  calculate(prev!==select.value);
+}
+function calculate(resetChild=false){
+  const q=data.quotes.find(q=>q.id===Number($('budgetQuote').value));
+  if(!q) return;
+  const {adults,kids,legs}=family;
+  $('adults').textContent=adults;
+  $('kids').textContent=kids;
+  all('[data-step]').forEach(b=>{
+    const n=family[b.dataset.who];
+    b.disabled=Number(b.dataset.step)>0 ? n>=99 : n<=(b.dataset.who==='adults'?1:0);
+  });
+  $('childField').hidden=!kids;
+  all('[data-legs]').forEach(b=>b.setAttribute('aria-pressed',String(legs===Number(b.dataset.legs))));
+  const input=$('childPrice');
+  const adultCents=Math.round(q.total_price*100);
+  if(resetChild) input.value=(adultCents-Math.floor(Math.round(q.base_price*100)/2))/100;
+  if(kids && !input.checkValidity()){
+    $('familyPrice').textContent='—';
+    $('math').textContent='请填写有效的儿童单程总价，最多保留两位小数。';
+    return;
+  }
+  const childCents=Math.round(Number(input.value)*100);
+  const sum=(adults*adultCents+kids*childCents)*legs;
+  $('familyPrice').innerHTML=amount(sum/100);
+  $('math').textContent='成人 '+adults+' × '+money(q.total_price)+(kids?' + 儿童 '+kids+' × '+money(childCents/100):'')+'，共 '+legs+' 程';
+}
+all('[data-step]').forEach(btn=>btn.onclick=()=>{
+  family[btn.dataset.who]+=Number(btn.dataset.step);
+  calculate();
+});
+all('[data-legs]').forEach(btn=>btn.onclick=()=>{family.legs=Number(btn.dataset.legs);calculate();});
+$('childPrice').oninput=()=>calculate();
+$('budgetQuote').onchange=()=>calculate(true);
+
+function shareText(){
+  const s=data.summary, qs=[...data.quotes].sort(byPrice);
+  const list=qs.map((q,i)=>(i+1)+'. '+label(q)+(q.is_sample?'（示例）':'')+'　'+money(q.total_price)+' / '+minutes(q.door_to_door_min));
+  return [
+    '春运回家比价'+(qs.some(q=>q.is_sample)?'【含示例数据】':''),
+    routeText(route),'','单人单程 · 估算到手总价 / 门到门耗时',...list,'',
+    ...(s.cost_per_hour==null?[s.price_vs_time_note]:[
+      '省钱选 '+label(s.cheapest)+'，赶时间选 '+label(s.fastest)+'。',
+      '最快方案多花 '+money(s.extra_price)+'，节省 '+minutes(s.saved_minutes)+'，每小时约 '+money(s.cost_per_hour)+'。'
+    ]),'','总价含估算接驳费，耗时含缓冲。票价和余票请以 12306、航司或平台页面为准。'
+  ].join('\n');
+}
+all('.copy').forEach(btn=>btn.onclick=async()=>{
+  const text=shareText();
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('比价清单已复制，可以发给家人了');
+  }catch{
+    $('copyText').value=text;
+    $('copyFallback').showModal();
+    $('copyText').select();
+    try{
+      if(document.execCommand('copy')){
+        $('copyFallback').close();
+        toast('比价清单已复制');
+      }
+    }catch{}
+  }
+});
+
+/* Local history. The horizontal axis is the order of entry, not elapsed time. */
+function renderChart(){
+  const qs=data.quotes.filter(q=>!$('trendMode').value || q.mode===$('trendMode').value);
+  const box=$('chartBox');
+  if(!qs.length){
+    box.innerHTML='<p class="hint">没有符合条件的本地记录</p>';
+    return;
+  }
+  const target=preview?0:route.target_price;
+  const values=qs.map(q=>q.total_price);
+  if(target>0) values.push(target);
+  const low=Math.min(...values), high=Math.max(...values);
+  const unit=Math.pow(10,Math.floor(Math.log10(Math.max(10,(high-low)/3))));
+  const interval=Math.ceil(Math.max(unit,(high-low)/3)/unit)*unit;
+  const floor=Math.max(0,Math.floor((low-interval/3)/interval)*interval);
+  const ceiling=Math.max(floor+interval*3,Math.ceil((high+interval/3)/interval)*interval);
+  const w=Math.max(310,box.clientWidth), h=225, left=w<400?65:84, right=45;
+  const x=i=>left+(w-left-right)*(qs.length===1 ? 0.5 : i/(qs.length-1));
+  const y=v=>18+(ceiling-v)/(ceiling-floor)*(h-60);
+  let grid='', points='', labels='';
+  for(let v=floor;v<=ceiling;v+=interval){
+    grid+=`<path d="M${left-8} ${y(v)}H${w-14}" stroke="#e8ecf3"/>
+      <text x="${left-24}" y="${y(v)+4}" text-anchor="end">${money(v)}</text>`;
+  }
+  const step=Math.ceil(qs.length/Math.max(2,Math.floor((w-left-right)/95)));
+  qs.forEach((q,i)=>{
+    const px=x(i), py=y(q.total_price);
+    points+=`<circle cx="${px}" cy="${py}" r="4.5" fill="#4f69d1" stroke="white" stroke-width="2">
+      <title>${esc(q.recorded_at+' · '+label(q)+' '+money(q.total_price))}</title></circle>`;
+    if((qs.length-1-i)%step===0){
+      labels+=`<text x="${px}" y="${py-10}" fill="#284bad">${money(q.total_price)}</text>
+      <text x="${px}" y="205">${esc(q.recorded_at.slice(5,10))}</text>
+      <text x="${px}" y="220">${esc(q.carrier.length>10?q.carrier.slice(0,8)+'…':q.carrier)}</text>`;
+    }
+  });
+  const line=qs.map((q,i)=>x(i)+','+y(q.total_price)).join(' ');
+  const marker=target>0?`<path d="M${left-8} ${y(target)}H${w-14}" stroke="#e44032" stroke-width="1.5" stroke-dasharray="5 5"/>`:'';
+  box.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="按录入顺序排列的价格折线图" fill="#687387" font-size="11">
+    ${grid}${marker}<polyline fill="none" stroke="#4f69d1" stroke-width="2.5" points="${line}"/>${points}
+    <g text-anchor="middle">${labels}</g></svg>`+
+    (target>0?'<p class="hint red">红色虚线为目标价 '+money(target)+'</p>':'');
+}
+$('trendMode').onchange=renderChart;
+window.addEventListener('resize',()=>{if(page==='records' && data) renderChart();});
+function renderRecords(){
+  const target=route.target_price, hits=route.summary.alert_hits;
+  $('alertHit').hidden=!hits.length || preview;
+  $('alertNote').textContent=hits.length+' 条本地报价已达到目标价 '+money(target)+'，请到购票页面核对。';
+  $('targetPrice').value=target||'';
+  $('alertOff').hidden=!target;
+  $('alertText').textContent=!target?'尚未设置本次行程的目标价':hits.length?
+    '已达标 · '+hits.map(q=>q.carrier+' '+money(q.total_price)).join('、'):
+    '暂未达到目标价 '+money(target);
+  $('exampleSwitch').textContent=preview?'关闭示例预览':'查看示例数据';
+  $('clearSaved').hidden=!route.quotes.some(q=>q.is_sample);
+  $('demoNote').textContent=preview?'当前预览 4 条示例数据，关闭预览或录入报价即可返回本地记录。':'示例仅供体验，不写入本地账本。清除已存示例只影响当前行程，不会删除手动报价。';
+  if(page==='records') renderChart();
+}
+async function saveAlert(price){
+  try{
+    await api('alert',{...routeOf(route),target_price:price});
+    if(await refreshRoute()) toast(price?'目标价已保存':'已取消目标价提醒');
+  }catch{toast('提醒未保存，请检查服务后重试');}
+}
+$('alertForm').onsubmit=e=>{e.preventDefault();saveAlert(Number($('targetPrice').value));};
+$('alertOff').onclick=()=>saveAlert(0);
+all('.previewBtn').forEach(btn=>btn.onclick=async()=>{
+  const enable=!preview;
+  if(await refreshRoute(enable?'example':'local')){
+    rememberPreview(enable);
+    showPage('compare');
+    toast(enable?'正在预览示例数据，未写入本机账本':'已返回本地记录');
+  }
+});
+function confirmRemoval(text,path,payload){
+  const dialog=$('confirmDelete');
+  $('confirmText').textContent=text;
+  dialog.returnValue='';
+  dialog.onclose=async()=>{
+    if(dialog.returnValue!=='yes') return;
+    try{
+      await api(path,payload);
+      rememberPreview(false);
+      if(await refreshRoute()) toast('已删除');
+    }catch{toast('删除未完成，请检查本地服务');}
+  };
+  dialog.showModal();
+}
+$('clearSaved').onclick=()=>confirmRemoval('只清除 '+routeText(route)+' 已存的示例数据，保留手动报价。','quotes/clear_samples',routeOf(route));
+
+/* Price entry & one-click portal opening */
+async function openAllPortals(){
+  if(!route || !route.official_links || !route.official_links.length){
+    toast('请先选择出发地、目的地和日期');
+    return;
+  }
+  const btn=$('openAllPortals');
+  if(btn) btn.disabled=true;
+  try{
+    const res=await api('open_portals',routeOf(route));
+    toast(`已拉起 ${res.count} 个查价页（${(res.opened||[]).join('、')}），看完价格回来点「批量粘贴」即可算总账`);
+  }catch{
+    toast('拉起多个页面失败，请检查本地服务或逐个点下方入口');
+  }finally{
+    if(btn) btn.disabled=false;
+  }
+}
+$('openAllPortals').onclick=openAllPortals;
+all('.openAllTrigger').forEach(btn=>btn.onclick=openAllPortals);
+
+const form=$('entryForm');
+let parseVersion=0;
+let batchItems=[];
+function switchEntryTab(mode){
+  const isBatch=mode==='batch';
+  $('batchPanel').hidden=!isBatch;
+  $('singlePanel').hidden=isBatch;
+  $('tabBatch').classList.toggle('active',isBatch);
+  $('tabSingle').classList.toggle('active',!isBatch);
+  $('tabBatch').setAttribute('aria-selected',String(isBatch));
+  $('tabSingle').setAttribute('aria-selected',String(!isBatch));
+  if(isBatch) $('batchText').focus();
+  else $('quickText').focus();
+}
+$('tabBatch').onclick=()=>switchEntryTab('batch');
+$('tabSingle').onclick=()=>switchEntryTab('single');
+
+function openEntryModal(defaultTab='single'){
+  form.reset();
+  $('quickText').value='';
+  $('parseNote').textContent='粘贴一条报价即可自动回填，也可直接在下方手动录入。';
+  $('entry').showModal();
+  $('entry').scrollTop=0;
+  switchEntryTab(defaultTab);
+  entryTotal();
+}
+function entryTotal(){
+  const sum=parts.reduce((n,[,,key])=>n+Number(form.elements[key].value),0);
+  const time=Number($('fDur').value)+Number($('fBuf').value);
+  $('entryPreview').textContent=$('fBase').value && $('fDur').value?'估算到手 '+money(sum)+' · '+minutes(time):'请核对费用和耗时后保存';
+}
+all('.add').forEach(btn=>btn.onclick=()=>openEntryModal('single'));
+all('.batchAdd').forEach(btn=>btn.onclick=()=>openEntryModal('batch'));
+
+function updateBatchFooter(){
+  const checked=all('#batchList input[type=checkbox]:checked').length;
+  $('submitBatch').disabled=checked===0;
+  $('submitBatch').textContent=checked?`一键加入比价（${checked} 条）`:'一键加入比价';
+  $('batchCount').textContent=batchItems.length?`已识别 ${batchItems.length} 条，当前勾选 ${checked} 条`:'请先粘贴多条报价文本';
+}
+function renderBatchList(){
+  const box=$('batchList');
+  if(!batchItems.length){
+    box.replaceChildren();
+    updateBatchFooter();
+    return;
+  }
+  box.replaceChildren(...batchItems.map((item,idx)=>{
+    const row=document.createElement('label');
+    row.className='batchItem';
+    const cb=document.createElement('input');
+    cb.type='checkbox';
+    cb.checked=true;
+    cb.dataset.idx=String(idx);
+    cb.onchange=updateBatchFooter;
+    const info=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=`${item.mode} · ${item.carrier}（${item.source_name}）`;
+    const meta=document.createElement('div');
+    meta.className='meta';
+    meta.textContent=`票面 ¥${item.base_price} + 税费 ¥${item.tax_fee} + 接驳 ¥${item.transfer_fee} · 门到门约 ${minutes(item.door_to_door_min)}`;
+    info.append(title,meta);
+    const price=document.createElement('div');
+    price.className='price';
+    price.textContent=money(item.total_price);
+    row.append(cb,info,price);
+    return row;
+  }));
+  updateBatchFooter();
+}
+async function parseBatch(){
+  const text=$('batchText').value.trim();
+  if(!text){
+    batchItems=[];
+    renderBatchList();
+    $('batchNote').textContent='请先粘贴多条报价文本。';
+    return;
+  }
+  $('batchNote').textContent='正在本机批量识别…';
+  $('parseBatchBtn').disabled=true;
+  try{
+    const {items}=await api('parse_batch',{text});
+    batchItems=items||[];
+    renderBatchList();
+    $('batchNote').textContent=batchItems.length
+      ?`识别成功！共拆出 ${batchItems.length} 条方案，核对勾选后点右下角一键加入比价。`
+      :'未识别到有效价格，请确保文本里包含票价（如 ¥1280 或 778元）。';
+  }catch{
+    $('batchNote').textContent='批量识别失败，请检查本地服务后重试。';
+  }finally{
+    $('parseBatchBtn').disabled=false;
+  }
+}
+$('parseBatchBtn').onclick=parseBatch;
+$('batchText').oninput=e=>{
+  if(e.inputType==='insertFromPaste') parseBatch();
+};
+$('fillBatchSample').onclick=()=>{
+  $('batchText').value=[
+    'G89 高铁 二等座 778元 7小时38分 12306',
+    'CA1405 直飞 1280元 税费120 行李0 3小时10分 国航',
+    'CZ3102 直飞 1190元 税费120 行李0 3小时20分 去哪儿',
+    'MU5101 中转 920元 税费120 行李0 6小时20分 携程'
+  ].join('\n');
+  parseBatch();
+};
+$('submitBatch').onclick=async()=>{
+  const picked=all('#batchList input[type=checkbox]:checked').map(cb=>batchItems[Number(cb.dataset.idx)]).filter(Boolean);
+  if(!picked.length) return;
+  $('submitBatch').disabled=true;
+  try{
+    const res=await api('quotes/batch',{...routeOf(route),items:picked});
+    rememberPreview(false);
+    $('batchText').value='';
+    batchItems=[];
+    renderBatchList();
+    $('entry').close();
+    if(await refreshRoute()){
+      showPage('compare');
+      toast(`已批量导入 ${res.count} 条方案并更新比价结果`);
+    }
+  }catch{
+    $('batchNote').textContent='批量保存失败，请检查本地服务后重试。';
+  }finally{
+    updateBatchFooter();
+  }
+};
+function stopParsing(){
+  parseVersion++;
+  $('addQuote').disabled=false;
+}
+$('entry').addEventListener('close',stopParsing);
+form.oninput=()=>{stopParsing();entryTotal();};
+$('fMode').onchange=()=>{
+  const train=$('fMode').value==='高铁';
+  if(['40','120'].includes($('fBuf').value)) $('fBuf').value=train?40:120;
+  if(['25','60'].includes($('fTrans').value)) $('fTrans').value=train?25:60;
+  if(['','二等座','经济舱'].includes($('fSeat').value)) $('fSeat').value=train?'二等座':'经济舱';
+  entryTotal();
+};
+async function parseQuick(){
+  const text=$('quickText').value.trim();
+  if(!text){ $('parseNote').textContent='请先粘贴或输入一条报价。';return; }
+  const version=++parseVersion;
+  $('parseNote').textContent='正在本机解析…';
+  $('addQuote').disabled=true;
+  try{
+    const {parsed}=await api('parse',{text});
+    if(version!==parseVersion) return;
+    for(const [key,value] of Object.entries(parsed)) form.elements[key].value=value;
+    if(!parsed.base_price) $('fBase').value='';
+    if(['高铁车次','航班待填'].includes(parsed.carrier)) $('fCarrier').value='';
+    if(parsed.source_name==='待确认') $('fSource').value='';
+    $('parseNote').textContent=(parsed.base_price?'已回填。':'未识别票面价，请补填。')+'部分费用和时长可能为估算值，请逐项核对。';
+    entryTotal();
+  }catch{ $('parseNote').textContent='解析失败，请重试或手动填写。'; }
+  finally{ if(version===parseVersion) $('addQuote').disabled=false; }
+}
+$('parseQuick').onclick=parseQuick;
+$('quickText').oninput=e=>{
+  stopParsing();
+  if(e.inputType==='insertFromPaste') parseQuick();
+};
+form.onsubmit=async e=>{
+  e.preventDefault();
+  if(!form.reportValidity()) return;
+  const payload=Object.fromEntries(new FormData(form));
+  for(const input of form.querySelectorAll('input[type=number]')) payload[input.name]=input.valueAsNumber;
+  if(!payload.carrier.trim()){
+    $('fCarrier').focus();
+    $('entryPreview').textContent='请填写航班或车次';
+    return;
+  }
+  payload.source_name=payload.source_name.trim()||'待确认';
+  $('addQuote').disabled=true;
+  try{
+    await api('quotes',{...routeOf(route),...payload});
+    rememberPreview(false);
+    $('entry').close();
+    if(await refreshRoute()){
+      showPage('compare');
+      toast('已保存到本机并更新比价结果');
+    }
+  }catch{ $('entryPreview').textContent='保存失败，请检查本地服务后重试'; }
+  finally{ $('addQuote').disabled=false; }
+};
+init();
+</script>
+</body>
+</html>
